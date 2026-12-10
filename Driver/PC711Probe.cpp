@@ -22,10 +22,8 @@ namespace {
 #if !PC711PROBE_FORCE_VARIANT
 constexpr uint16_t kPC711Vendor {0x1C5C};
 constexpr uint16_t kPC711Device {0x174A};
-// The HFS512GD9TNI-L2A0B (PC711 512 GB, fitted to e.g. the Lenovo Legion R7000 2020) reports
-// vendor 1C5C but device 1639, so the standard variant used to skip it and only the Force build
-// would load. Accept both IDs here instead.
-constexpr uint16_t kPC711DeviceAlt {0x1639};
+// The 512 GB PC611 (HFS512GD9TNI-L2A0B) reports device 1639.
+constexpr uint16_t kPC611Device {0x1639};
 #endif
 constexpr uint32_t kNvmeClassRevisionMask {0xFFFFFF00U};
 constexpr uint32_t kNvmeClassRevisionValue {0x01080200U};
@@ -103,7 +101,7 @@ bool isTargetNVMeDevice(IOPCIDevice *pci) {
 #else
 	const auto vendor = pci->configRead16(kIOPCIConfigVendorID);
 	const auto device = pci->configRead16(kIOPCIConfigDeviceID);
-	return vendor == kPC711Vendor && (device == kPC711Device || device == kPC711DeviceAlt);
+	return vendor == kPC711Vendor && (device == kPC711Device || device == kPC611Device);
 #endif
 }
 

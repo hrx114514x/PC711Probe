@@ -27,7 +27,7 @@
 			<key>IOClass</key>
 			<string>PC711EarlyMSIX</string>
 			<key>IOPCIPrimaryMatch</key>
-			<string>0x174A1C5C</string>
+			<string>0x174A1C5C 0x16391C5C</string>
 			<key>IOProbeScore</key>
 			<integer>100000</integer>
 			<key>IOProviderClass</key>

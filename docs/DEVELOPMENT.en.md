@@ -33,7 +33,7 @@ Further comparison showed that requesting MSI-X only from `CreateDeviceInterrupt
 
 PC711Probe keeps two version-bounded compatibility entry points and builds two targeting variants:
 
-1. the standard Kext matches PCI identity `1C5C:174A` with NVMe class `01:08:02`, while the opt-in Force Kext matches the NVMe class without a Vendor/Device check;
+1. the standard Kext matches PCI identity `1C5C:174A` or `1C5C:1639` with NVMe class `01:08:02`, while the opt-in Force Kext matches the NVMe class without a Vendor/Device check;
 2. on Darwin 20, a high-score PCI probe switches the existing PC711 MSI allocation to MSI-X through Big Sur's exported message-interrupt allocator;
 3. on Darwin 21–24, the same early probe requests one MSI-X vector through `IOPCIDevice::configureInterrupts`;
 4. on Darwin 23–24, `CreateDeviceInterrupt` is also routed as a fallback to request MSI-X and clear the old path-selector bit `0x10`; and

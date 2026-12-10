@@ -8,12 +8,12 @@
 - 首次验证使用独立 USB EFI，并保留另一个可启动 EFI。
 - 安装 Lilu 1.6.1 或更高版本并排在 PC711Probe 前面，仍推荐使用最新版 Lilu。
 - macOS 26 已可原生驱动 PC711，不需要加载本插件。
-- 标准版匹配 PCI `1C5C:174A` 与 NVMe class `01:08:02`；Force 版忽略 Vendor/Device ID，会影响机器中每一个 NVMe 控制器。
+- 当前源码的标准版匹配 PCI `1C5C:174A` 或 `1C5C:1639`，并要求 NVMe class `01:08:02`。PC611（`1C5C:1639`）的标准版实机验证待补充。Force 版忽略 Vendor/Device ID，会影响机器中每一个 NVMe 控制器。
 
 ## OpenCore 配置
 
 1. 二选一并复制到 `EFI/OC/Kexts`：
-   - `PC711Probe.kext`（推荐）：只匹配 PCI `1C5C:174A` 与 NVMe class `01:08:02`；
+   - `PC711Probe.kext`（推荐）：只匹配 PCI `1C5C:174A` 或 `1C5C:1639`，并要求 NVMe class `01:08:02`；
    - `PC711ProbeForce.kext`（可选）：匹配任意 Vendor/Device，只限 NVMe class `01:08:02`。
 2. 在 `Kernel -> Add` 中添加并启用：
 
@@ -36,7 +36,7 @@
 
 1. 从测试 USB 启动旧版 macOS 或 Recovery。
 2. 确认系统能够进入桌面或磁盘工具。
-3. 首次只读验证时，先确认 PC711 型号和既有分区正常出现，再进行安装或写入。
+3. 首次只读验证时，先确认目标 SSD 的型号和既有分区正常出现，再进行安装或写入。
 4. 确认同机其他 NVMe 仍正常。
 
 ## 回滚

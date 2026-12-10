@@ -7,7 +7,7 @@ An automatic Lilu compatibility plugin that fixes an `IONVMeFamily` Identify-tim
 > **New finding: PC711 works natively on macOS 26.** The same physical PC711 was identified by Apple `IONVMeFamily` on macOS 26.5.1 (25F80 / Darwin 25.5.0), with working I/O and sleep/wake. Neither PC711Probe nor NVMeFix was required. PC711Probe does not load on macOS 26.
 
 > [!IMPORTANT]
-> The recommended `PC711Probe.kext` matches PCI `1C5C:174A` with NVMe class `01:08:02`. Version 1.8.0 and later also provide an opt-in `PC711ProbeForce.kext` that ignores Vendor/Device ID and applies the MSI-X compatibility path to every NVMe class `01:08:02` controller in the machine. Never load both variants. Use Force only when the standard build cannot match a known affected drive, with a rollback EFI and current data backup.
+> The recommended `PC711Probe.kext` built from this source matches PCI `1C5C:174A` or `1C5C:1639` with NVMe class `01:08:02`. Version 1.8.0 and later also provide an opt-in `PC711ProbeForce.kext` that ignores Vendor/Device ID and applies the MSI-X compatibility path to every NVMe class `01:08:02` controller in the machine. Never load both variants. Use Force only when the standard build cannot match a known affected drive, with a rollback EFI and current data backup.
 
 > [!NOTE]
 > ## ❤️ Support PC711Probe
@@ -43,7 +43,7 @@ Version 1.8.0 and later build two mutually exclusive Kexts:
 
 | Kext | Matching | Intended use |
 |---|---|---|
-| `PC711Probe.kext` | PCI `1C5C:174A` and NVMe class `01:08:02` | Recommended default for known PC711/BC711 174A systems |
+| `PC711Probe.kext` | PCI `1C5C:174A` or `1C5C:1639`, with NVMe class `01:08:02` | Recommended for validated 174A systems; 1639 support awaits hardware validation |
 | `PC711ProbeForce.kext` | Any PCI Vendor/Device with NVMe class `01:08:02` | Opt-in fallback for a different PCI ID; functionally tested on BC511 and PM991 |
 
 The model string is unavailable until the first Identify succeeds, so neither build can select by model name. The Force build removes the PCI Vendor/Device gate from both the early IOKit personality and the runtime route; it therefore applies to every NVMe controller in the machine, including controllers that may not need the patch. The two Kexts deliberately share one bundle identifier and must never be enabled together.
@@ -96,6 +96,8 @@ Outputs: `build/Debug/PC711Probe.kext` and `build/Debug/PC711ProbeForce.kext`
 ## Current validation boundary
 
 Recovery boot is verified on macOS 11–14. A complete macOS 15.6.1 installation, normal system boot, namespace/partition publication, PCIe 3.0 x4 link, reported TRIM support, S.M.A.R.T. status, and a 2766.1/3005.9 MB/s write/read benchmark are verified on the tested PC711. On macOS 15.7.9, the same drive also passed 96 GiB of sequential write/read/two-pass SHA-256 validation, dual 8 GiB parallel I/O, 20,000 small-file operations, three sleep/wake cycles, three reboots, and APFS verification without a panic, NVMe timeout, I/O error, media loss, or hash mismatch.
+
+Standard-build hardware validation is pending for the reported 512 GB SK hynix PC611 (`HFS512GD9TNI-L2A0B`, PCI `1C5C:1639`).
 
 The deepest matrix covers one physical PC711 (`SKHynix_HFS512GDE9X084N`), firmware `41010C22`, on one AMD platform. Two BC711 models, `HFM512GD3JX016N` and `HFM512GD3JX013N`, have also passed functional testing with the standard build. BC511 and PM991 have passed functional testing with the Force build, providing its first hardware-success reports. Detailed identifiers, firmware/platform matrices, and the same extended workload have not yet been recorded for those additional drives. Keep a rollback EFI and data backup for the first test, and submit independent results through [GitHub Issues](https://github.com/hrx114514x/PC711Probe/issues).
 
