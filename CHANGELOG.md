@@ -1,6 +1,9 @@
 # Changelog
 
-## Unreleased
+## 1.8.2 — 2026-12-10
+
+- Added targeted SK hynix PC611 (`1C5C:1639`) matching to the standard build in both the early PCI probe and the NVMe interrupt path.
+- Extended static checks to cover both supported PCI IDs and the class-only Force build.
 
 - Added successful Force-build functional-test reports for SK hynix BC511 and Samsung PM991.
 - Updated the validation boundary: the Force build now has hardware-success reports, while detailed model, firmware, platform, and stress-test matrices remain unrecorded.

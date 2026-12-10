@@ -16,3 +16,25 @@ jobs:
           submodules: recursive
       - name: Build and run static checks
         run: ./Scripts/verify.sh
+      - name: Package release archives
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          set -eu
+          version=${GITHUB_REF_NAME#v}
+          mkdir -p build/release
+          cp SHA256SUMS.txt build/release/SHA256SUMS.txt
+          for variant in PC711Probe PC711ProbeForce; do
+            bundle="build/Debug/$variant.kext"
+            test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$bundle/Contents/Info.plist")" = "$version"
+            ditto -c -k --norsrc --keepParent "$bundle" "build/release/$variant-$version.zip"
+            unzip -tq "build/release/$variant-$version.zip"
+          done
+          cd build/release
+          shasum -a 256 "PC711Probe-$version.zip" "PC711ProbeForce-$version.zip" >> SHA256SUMS.txt
+      - name: Upload release archives
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ github.ref_name }}
+          path: build/release/
+          if-no-files-found: error
