@@ -22,6 +22,8 @@ namespace {
 #if !PC711PROBE_FORCE_VARIANT
 constexpr uint16_t kPC711Vendor {0x1C5C};
 constexpr uint16_t kPC711Device {0x174A};
+// The 512 GB PC611 (HFS512GD9TNI-L2A0B) reports device 1639.
+constexpr uint16_t kPC611Device {0x1639};
 #endif
 constexpr uint32_t kNvmeClassRevisionMask {0xFFFFFF00U};
 constexpr uint32_t kNvmeClassRevisionValue {0x01080200U};
@@ -99,7 +101,7 @@ bool isTargetNVMeDevice(IOPCIDevice *pci) {
 #else
 	const auto vendor = pci->configRead16(kIOPCIConfigVendorID);
 	const auto device = pci->configRead16(kIOPCIConfigDeviceID);
-	return vendor == kPC711Vendor && device == kPC711Device;
+	return vendor == kPC711Vendor && (device == kPC711Device || device == kPC611Device);
 #endif
 }
 

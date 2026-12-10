@@ -7,7 +7,7 @@
 > **新发现：PC711 在 macOS 26 已经原生免驱。** 同一块实机 PC711 在 macOS 26.5.1（25F80 / Darwin 25.5.0）中可由 Apple `IONVMeFamily` 正常完成识别、读写和睡眠唤醒，不需要 PC711Probe 或 NVMeFix。PC711Probe 不在 macOS 26 加载。
 
 > [!IMPORTANT]
-> 推荐的 `PC711Probe.kext` 匹配 PCI `1C5C:174A` 与 NVMe class `01:08:02`。v1.8.0 及后续版本同时提供可选的 `PC711ProbeForce.kext`：它忽略 Vendor/Device ID，对机器中每一个 NVMe class `01:08:02` 控制器应用 MSI-X 兼容路径。严禁同时加载两个版本。只在标准版无法匹配已知故障硬盘时使用 Force，并保留可回滚 EFI 和最新数据备份。
+> 从当前源码构建的推荐版本 `PC711Probe.kext` 匹配 PCI `1C5C:174A` 或 `1C5C:1639`，并要求 NVMe class `01:08:02`。v1.8.0 及后续版本同时提供可选的 `PC711ProbeForce.kext`：它忽略 Vendor/Device ID，对机器中每一个 NVMe class `01:08:02` 控制器应用 MSI-X 兼容路径。严禁同时加载两个版本。只在标准版无法匹配已知故障硬盘时使用 Force，并保留可回滚 EFI 和最新数据备份。
 
 > [!NOTE]
 > ## ❤️ 支持 PC711Probe
@@ -43,7 +43,7 @@ v1.8.0 及后续版本会构建两个互斥 Kext：
 
 | Kext | 匹配方式 | 用途 |
 |---|---|---|
-| `PC711Probe.kext` | PCI `1C5C:174A` 且 NVMe class `01:08:02` | 已知 PC711/BC711 174A 系统的推荐默认版 |
+| `PC711Probe.kext` | PCI `1C5C:174A` 或 `1C5C:1639`，并要求 NVMe class `01:08:02` | 推荐用于已验证的 174A 系统；1639 待实机验证 |
 | `PC711ProbeForce.kext` | 任意 PCI Vendor/Device，只要 NVMe class 为 `01:08:02` | PCI ID 不同时的可选后备版；BC511、PM991 已通过功能测试 |
 
 型号字符串必须等第一次 Identify 成功后才能读取，因此两个版本都无法按型号选择。Force 版同时从早期 IOKit personality 和运行时路由中移除 PCI Vendor/Device 限制，因此会影响机器中所有 NVMe 控制器，包括本来不需要补丁的设备。两个 Kext 故意共用同一 Bundle ID，严禁同时启用。
@@ -94,6 +94,8 @@ cd PC711Probe
 输出：`build/Debug/PC711Probe.kext` 和 `build/Debug/PC711ProbeForce.kext`
 
 ## 当前验证边界
+
+报告中的 512 GB SK hynix PC611（`HFS512GD9TNI-L2A0B`，PCI `1C5C:1639`）仍待标准版实机验证。
 
 macOS 11–14 Recovery 已通过启动验证；macOS 15.6.1 已完成完整安装、正常进入系统、namespace/分区发布、PCIe 3.0 x4 链路、TRIM 支持与 S.M.A.R.T. 状态确认，并实测写入 2766.1 MB/s、读取 3005.9 MB/s。在 macOS 15.7.9 中，同一块硬盘又通过了 96 GiB 顺序写入/读取/两次 SHA-256 校验、双路 8 GiB 并行 I/O、2 万个小文件、3 次睡眠唤醒、3 次重启和 APFS 校验，未发现 KP、NVMe 超时、I/O 错误、掉盘或哈希不一致。
 

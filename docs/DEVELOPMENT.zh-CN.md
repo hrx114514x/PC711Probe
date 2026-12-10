@@ -33,7 +33,7 @@ IOPCIDevice::configureInterrupts(0x20000, 1, 1, 0);
 
 PC711Probe 保留两个受版本限制的兼容入口，并构建两个匹配版本：
 
-1. 标准 Kext 匹配 PCI 身份 `1C5C:174A` 和 NVMe class `01:08:02`，可选 Force Kext 只匹配 NVMe class，不检查 Vendor/Device；
+1. 标准 Kext 匹配 PCI 身份 `1C5C:174A` 或 `1C5C:1639`，并要求 NVMe class `01:08:02`，可选 Force Kext 只匹配 NVMe class，不检查 Vendor/Device；
 2. Darwin 20 通过高优先级 PCI probe，调用 Big Sur 导出的消息中断分配器，把 PC711 已有的 MSI 分配切换为 MSI-X；
 3. Darwin 21–24 由同一个早期 probe 通过 `IOPCIDevice::configureInterrupts` 申请一个 MSI-X 向量；
 4. Darwin 23–24 继续路由 `CreateDeviceInterrupt` 作为后备，申请 MSI-X 并清除旧路径选择位 `0x10`；

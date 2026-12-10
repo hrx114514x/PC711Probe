@@ -8,12 +8,12 @@ English | [简体中文](INSTALL.zh-CN.md)
 - Use an independent USB EFI for the first test and retain another bootable EFI.
 - Install Lilu 1.6.1 or newer and order it before PC711Probe. The latest Lilu release is recommended.
 - macOS 26 drives the PC711 natively and does not need this plugin.
-- The standard build matches PCI `1C5C:174A` with NVMe class `01:08:02`. The Force build ignores Vendor/Device ID and affects every NVMe controller in the machine.
+- The standard build from this source matches PCI `1C5C:174A` or `1C5C:1639` with NVMe class `01:08:02`. Standard-build hardware validation for the PC611 (`1C5C:1639`) is pending. The Force build ignores Vendor/Device ID and affects every NVMe controller in the machine.
 
 ## OpenCore configuration
 
 1. Choose and copy exactly one Kext to `EFI/OC/Kexts`:
-   - `PC711Probe.kext` (recommended): restricted to PCI `1C5C:174A` and NVMe class `01:08:02`;
+   - `PC711Probe.kext` (recommended): restricted to PCI `1C5C:174A` or `1C5C:1639`, with NVMe class `01:08:02`;
    - `PC711ProbeForce.kext` (opt-in): matches any Vendor/Device with NVMe class `01:08:02`.
 2. Add and enable the following under `Kernel -> Add`:
 
@@ -36,7 +36,7 @@ English | [简体中文](INSTALL.zh-CN.md)
 
 1. Boot the older macOS release or Recovery through the test USB.
 2. Confirm that the desktop or Disk Utility opens.
-3. For a read-only first test, check that the PC711 model and existing partitions appear before installing or writing data.
+3. For a read-only first test, check that the target SSD model and existing partitions appear before installing or writing data.
 4. Confirm that other NVMe devices remain functional.
 
 ## Rollback

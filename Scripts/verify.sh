@@ -31,7 +31,7 @@ for artifact in "$binary" "$force_binary"; do
 done
 
 for metadata in "$plist" "$force_plist"; do
-	test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$metadata")" = "1.8.1"
+	test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$metadata")" = "1.8.2"
 	test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$metadata")" = "com.stationk9.driver.PC711Probe"
 	test "$(/usr/libexec/PlistBuddy -c 'Print :OSBundleLibraries:as.vit9696.Lilu' "$metadata")" = "1.6.1"
 	test "$(/usr/libexec/PlistBuddy -c 'Print :OSBundleLibraries:com.apple.iokit.IOPCIFamily' "$metadata")" = "2.9"
@@ -39,6 +39,7 @@ done
 
 grep -q 'kPC711Vendor {0x1C5C}' "$source"
 grep -q 'kPC711Device {0x174A}' "$source"
+grep -q 'kPC611Device {0x1639}' "$source"
 grep -q 'PC711PROBE_FORCE_VARIANT' "$source"
 grep -q 'isTargetNVMeDevice' "$source"
 grep -q 'kNvmeClassRevisionValue {0x01080200U}' "$source"
@@ -47,7 +48,7 @@ grep -q 'kLegacyCreateDeviceInterruptPattern' "$source"
 grep -q 'configure(pci, kInterruptTypeMSIX, 1, 1, 0)' "$source"
 grep -q 'class PC711EarlyMSIX' "$source"
 grep -q 'PC711CompatEarlyMSIXRequested' "$source"
-grep -q '0x174A1C5C' "$plist"
+test "$(/usr/libexec/PlistBuddy -c 'Print :IOKitPersonalities:PC711EarlyMSIX:IOPCIPrimaryMatch' "$plist")" = "0x174A1C5C 0x16391C5C"
 grep -q '0x01080200&amp;0xFFFFFF00' "$force_plist"
 if grep -q 'IOPCIPrimaryMatch' "$force_plist"; then
 	echo "Force variant must not contain a PCI Vendor/Device matcher" >&2
@@ -85,9 +86,12 @@ if cmp -s "$binary" "$force_binary"; then
 	echo "Standard and Force binaries must not be identical" >&2
 	exit 1
 fi
-otool -tvV "$binary" | grep -q 'cmpl.*\$0x1c5c'
-otool -tvV "$binary" | grep -q 'cmpl.*\$0x174a'
-if otool -tvV "$force_binary" | grep -q 'cmpl.*\$0x1c5c\|cmpl.*\$0x174a'; then
+standard_disassembly=$(otool -tvV "$binary")
+force_disassembly=$(otool -tvV "$force_binary")
+for pci_id in 1c5c 174a 1639; do
+	printf '%s\n' "$standard_disassembly" | grep -Eq 'cmp[wl].*\$0x'"$pci_id"'([,[:space:]]|$)'
+done
+if printf '%s\n' "$force_disassembly" | grep -Eq 'cmp[wl].*\$0x(1c5c|174a|1639)([,[:space:]]|$)'; then
 	echo "Force binary unexpectedly retains the PCI Vendor/Device gate" >&2
 	exit 1
 fi
